@@ -225,7 +225,10 @@ function authScreen(){
     go(false);
   };
 
-  btn.onclick=()=>go(true);
+  btn.onclick=()=>{
+  alert('Button click working');
+  go(true);
+};
 }
  
 $('#enter').onclick=async()=>{$('#intro').remove();const{data}=await sb.auth.getSession();data.session?start(data.session.user):authScreen()};
