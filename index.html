@@ -170,7 +170,63 @@ function charts(){const T=S.trades,wk=t=>{const d=new Date(t.dt);d.setDate(d.get
  ch('c7','line',dl.map(x=>x[0]),dl.map(x=>+x[1].toFixed(1)),{bg:'transparent'})}
 // ---- boot
 async function start(u){S.user=u;$('#auth').hidden=true;$('#app').hidden=false;await load();render()}
-function authScreen(){$('#auth').hidden=false;const go=async up=>{const f=$('#af'),c={email:f.e.value,password:f.p.value},{data,error}=up?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);if(error)return $('#am').textContent=error.message;if(data.session)start(data.user);else $('#am').textContent='Check your email to confirm, then sign in.'};
- $('#af').onsubmit=e=>{e.preventDefault();go(0)};$('#su').onclick=()=>go(1)}
+
+function authScreen(){
+  $('#auth').hidden=false;
+
+  const f=$('#af');
+  const btn=$('#su');
+  const msg=$('#am');
+
+  const go=async up=>{
+    const email=f.elements.namedItem('e').value.trim();
+    const password=f.elements.namedItem('p').value;
+
+    msg.textContent='';
+
+    if(!email || !password){
+      msg.textContent='Email aur password dono bharo.';
+      return;
+    }
+
+    if(password.length<6){
+      msg.textContent='Password kam se kam 6 characters ka hona chahiye.';
+      return;
+    }
+
+    btn.disabled=true;
+    btn.textContent='Please wait...';
+
+    try{
+      const result=up
+        ? await sb.auth.signUp({email,password})
+        : await sb.auth.signInWithPassword({email,password});
+
+      if(result.error){
+        msg.textContent=result.error.message;
+        return;
+      }
+
+      if(result.data.session){
+        await start(result.data.user);
+      }else{
+        msg.textContent='Account created! Email check karo, confirmation ke baad sign in karo.';
+      }
+    }catch(err){
+      msg.textContent='Connection error: '+err.message;
+    }finally{
+      btn.disabled=false;
+      btn.textContent='Create account';
+    }
+  };
+
+  f.onsubmit=e=>{
+    e.preventDefault();
+    go(false);
+  };
+
+  btn.onclick=()=>go(true);
+}
+ 
 $('#enter').onclick=async()=>{$('#intro').remove();const{data}=await sb.auth.getSession();data.session?start(data.session.user):authScreen()};
 </script></body></html>
