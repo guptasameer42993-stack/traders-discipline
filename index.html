@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRADER'S DISCIPLINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--card:#17171b;--line:#2b2b31;--gold:#d4af37;--mut:#9a9aa3;--g:#2ecc71;--r:#ff4d4f}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#f5f5f5;font:15px/1.5 Inter,system-ui,sans-serif;padding-bottom:76px}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gold)}
+h2{font-size:28px;margin:6px 0 14px}h3{font-size:20px;margin-bottom:8px}
+.g{color:var(--g)}.r{color:var(--r)}.m{color:var(--mut)}.gold{color:var(--gold)}
+#auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px;background:radial-gradient(circle at 50% 0,#2a2208,#000 60%)}
+#intro{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;background:#000}
+#intro .wrap{position:relative;width:min(100%,calc(100dvh*941/1672));line-height:0}
+#intro img{display:block;width:100%;height:auto;object-fit:contain}
+#intro #enter{position:absolute;left:9.5%;top:82%;width:81%;height:7.7%;padding:0;border:0;border-radius:14px;background:transparent;cursor:pointer;color:transparent;font-size:0;transition:box-shadow .2s,background .2s}
+#intro #enter:hover{background:#d4af3718;box-shadow:0 0 22px #d4af3788}#intro #enter:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,.btn{background:var(--gold);color:#000;border:0;border-radius:8px;padding:11px 18px;font:600 14px Inter;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.97)}button.s{background:#26262c;color:#f5f5f5;border:1px solid var(--line)}button.d{background:var(--r);color:#fff}button.x{padding:6px 10px;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0b0d;border-top:1px solid var(--line);z-index:5}
+nav a{flex:1;text-align:center;padding:12px 2px;font-size:11px;color:var(--mut);cursor:pointer}nav a.on{color:var(--gold);border-top:2px solid var(--gold)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+header b{font:700 20px 'Cormorant Garamond';color:var(--gold);letter-spacing:.06em}
+main{max-width:1000px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid .card{margin:0}
+.k{font-size:12px;color:var(--mut)}.v{font:700 26px 'Cormorant Garamond'}
+input,select,textarea{width:100%;background:#0c0c0e;color:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold)}
+label.f{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}label.f>*{margin-top:4px;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row>*{flex:1;min-width:110px}
+.seg{display:inline-flex}.seg input{position:absolute;opacity:0;width:0}.seg span{padding:6px 9px;border:1px solid var(--line);font-size:12px;cursor:pointer;color:var(--mut)}
+.seg input:checked+span{background:var(--gold);color:#000}.seg.b input:checked+span{background:var(--r);color:#fff}.seg.n input:checked+span{background:#444;color:#fff}
+.rl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.warn{background:#3a1215;border:1px solid var(--r);color:#ffb3b4;padding:10px 12px;border-radius:8px;margin-bottom:10px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.ch{height:240px}.pill{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mut)}.pill.on{border-color:var(--gold);color:var(--gold)}
+#md{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}#md>div{max-height:90vh;overflow:auto;width:100%;max-width:560px}
+#tt{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;width:92%;max-width:520px}
+img.shot{width:100%;border-radius:8px;margin-top:8px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}body{padding-bottom:0}nav{position:static;justify-content:center;gap:8px}nav a{flex:none;padding:12px 18px;font-size:13px}}
+</style></head><body>
+<div id="intro"><div class="wrap"><img src="assets/trading-banner.png" width="941" height="1672" alt="Trading Constitution: Protect your capital. Discipline over profit. One bad day doesn't make you a bad trader. Missing a trade is better than taking a bad trade. Never break rules to recover losses. Execute your strategy. Never force profits."><button id="enter" type="button" aria-label="Enter my trading journal">ENTER MY TRADING JOURNAL</button></div></div>
+<div id="auth" hidden><h1>TRADER'S DISCIPLINE</h1><form id="af" class="card" style="width:100%;max-width:340px;text-align:left"><label class="f">Email<input type="email" name="e" required></label><label class="f">Password (6+ characters)<input type="password" name="p" minlength="6" required></label><div class="row"><button>Sign in</button><button type="button" class="s" id="su">Create account</button></div><p id="am" class="r"></p></form></div>
+<div id="app" hidden><header><b>TRADER'S DISCIPLINE</b><span><button class="s x" onclick="csv()">Export CSV</button> <button class="s x" onclick="sb.auth.signOut().then(()=>location.reload())">Sign out</button></span></header><nav id="nav"></nav><main id="main"></main></div>
+<div id="md"><div class="card" id="mb"></div></div><div id="tt"></div>
+<script>
+const SB_URL='https://peycewscglcfjuhizttg.supabase.co',SB_KEY='sb_publishable_WSnFlzDz20Qaxsiomtf03g_y4nrJNDF'; // see schema.sql
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const RULES=["Maximum 3 trades per day","No revenge trading","No overtrading","Maximum 1% risk per trade","Stop Loss used","Followed my trading strategy","Proper entry confirmation","Minimum 1:2 Risk Reward Ratio","No FOMO trading","Followed daily loss limit","No emotional trading","No unnecessary lot size increase","No trading without a valid setup"];
+const NAV=[['dash','Dashboard'],['add','Add Trade'],['hist','History'],['jr','Journal'],['rl','Rules'],['an','Analytics']];
+const S={trades:[],jr:[],rules:[],set:{daily_limit:50,max_trades:3,max_risk_pct:1,checks:{}},range:'all',view:'dash',edit:null,shot:null,h:{q:'',m:'',r:''},wf:{m:'',s:'',d:''},jd:null,user:null};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=d=>new Date(d).toLocaleDateString('en-CA'),money=n=>(n<0?'-':'')+'$'+Math.abs(n||0).toFixed(2),cl=n=>n>0?'g':n<0?'r':'';
+const num=v=>v===''||v==null?null:+v,today=()=>day(new Date());
+function toast(m,bad){const d=document.createElement('div');d.className='warn';if(!bad)d.style.cssText='background:#1b2a1f;border-color:var(--g);color:#b6f2c8';d.textContent=m;$('#tt').append(d);setTimeout(()=>d.remove(),bad?7000:2500)}
+function modal(h){$('#mb').innerHTML=h;$('#md').style.display='flex'}function closeM(){$('#md').style.display='none'}
+$('#md').onclick=e=>{if(e.target.id==='md')closeM()};
+// ---- data
+async function load(){const q=t=>sb.from(t).select('*');const [t,j,r,s]=await Promise.all([q('trades').order('dt',{ascending:false}),q('journals'),q('rules').order('created_at'),q('settings').maybeSingle()]);
+ S.trades=t.data||[];S.jr=j.data||[];S.rules=r.data||[];if(s.data)S.set={daily_limit:s.data.daily_limit??50,max_trades:s.data.max_trades??3,max_risk_pct:s.data.max_risk_pct??1,checks:s.data.checks||{}};
+ if(!S.rules.length&&!r.error){await sb.from('rules').insert(RULES.map((text,i)=>({text,important:i==3||i==0||i==9})));S.rules=(await q('rules').order('created_at')).data||[]}}
+async function saveSet(){const{error}=await sb.from('settings').upsert({user_id:S.user.id,daily_limit:S.set.daily_limit,max_trades:S.set.max_trades,max_risk_pct:S.set.max_risk_pct,checks:S.set.checks});if(error)toast(error.message,1)}
+async function del(tbl,id){if(!confirm('Delete this record? This cannot be undone.'))return;const{error}=await sb.from(tbl).delete().eq('id',id);if(error)return toast(error.message,1);closeM();await load();render()}
+// ---- stats
+function inRange(d){const n=new Date(),t=new Date(d);if(S.range==='today')return day(t)===day(n);if(S.range==='week'){const s=new Date(n);s.setDate(n.getDate()-(n.getDay()+6)%7);s.setHours(0,0,0,0);return t>=s}if(S.range==='month')return t.getMonth()===n.getMonth()&&t.getFullYear()===n.getFullYear();return true}
+function stats(ts){let f=0,a=0,clean=0,chk=0;ts.forEach(t=>{const v=Object.values(t.rules||{});if(v.length){chk++;if(!v.includes('B'))clean++}v.forEach(x=>{if(x==='F'){f++;a++}else if(x==='B')a++})});
+ const w=ts.filter(t=>t.result==='Win').length,l=ts.filter(t=>t.result==='Loss').length,pr=ts.reduce((s,t)=>s+(t.pnl>0?+t.pnl:0),0),ls=ts.reduce((s,t)=>s+(t.pnl<0?-t.pnl:0),0);
+ return{n:ts.length,w,l,be:ts.filter(t=>t.result==='Breakeven').length,wr:w+l?w/(w+l)*100:null,pr,ls,net:pr-ls,disc:a?f/a*100:null,follow:chk?clean/chk*100:null}}
+const grade=d=>d==null?['No data','m']:d>=90?['Excellent','g']:d>=75?['Good','gold']:['Needs Improvement','r'];
+const pct=n=>n==null?'—':n.toFixed(1)+'%';
+const wfBase=()=>{const f=S.wf;return S.trades.filter(t=>(f.m==='Crypto'?['BTCUSD','ETHUSD'].includes(t.market):f.m==='Other'?!['XAUUSD','BTCUSD','ETHUSD'].includes(t.market):!f.m||t.market===f.m)&&(!f.s||t.session===f.s))};
+const per=(t,r)=>{const o=S.range;S.range=r;const x=inRange(t.dt);S.range=o;return x};
+function dcharts(){const b=wfBase(),f=S.wf,s=stats(b.filter(t=>f.d?day(t.dt)===f.d:inRange(t.dt))),P=[['Today','today'],['This week','week'],['This month','month'],['Overall','all']].map(([l,r])=>[l,stats(b.filter(t=>per(t,r))).wr||0]);
+ ch('wc','doughnut',['Wins','Losses','Breakeven'],[s.w,s.l,s.be],{bg:['#2ecc71','#ff4d4f','#666'],line:'#000'});ch('wp','bar',P.map(x=>x[0]),P.map(x=>+x[1].toFixed(1)),{bg:'#d4af37',max:100})}
+function limits(){const t=S.trades.filter(x=>day(x.dt)===today()),net=t.reduce((s,x)=>s+(+x.pnl||0),0),w=[];
+ if(t.length>=(S.set.max_trades||3))w.push(`Daily trade limit reached (${t.length}/${S.set.max_trades||3}). Stop trading for today. Missing a trade beats a bad trade.`);
+ if(net<=-S.set.daily_limit)w.push(`Daily loss limit of ${money(S.set.daily_limit)} reached (${money(net)}). Close the charts. Do not trade to recover.`);return w}
+// ---- views
+const V={
+dash(){const f=S.wf,b=wfBase(),ts=b.filter(t=>f.d?day(t.dt)===f.d:inRange(t.dt)),s=stats(ts),g=grade(s.disc),P=r=>stats(b.filter(t=>per(t,r))),D=P('today'),W=P('week'),M=P('month');
+ const c=(k,v,c='')=>`<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`,wc=n=>n==null?'m':n>=50?'g':'r',op=(a,cur)=>a.map(x=>`<option value="${x[0]}" ${cur===x[0]?'selected':''}>${x[1]}</option>`).join('');
+ const mini=(l,x)=>`<div class="card"><div class="k">${l}</div><div class="v ${wc(x.wr)}">${pct(x.wr)}</div><div class="k">${x.w}W · ${x.l}L · ${x.be}BE</div></div>`;
+ return`<h2>Dashboard</h2>${limits().map(w=>`<div class="warn">⚠ ${w}</div>`).join('')}
+ <div class="row">${[['today','Today'],['week','This Week'],['month','This Month'],['all','All Time']].map(([k,l])=>`<button class="pill ${S.range===k&&!f.d?'on':''}" onclick="S.wf.d='';S.range='${k}';render()">${l}</button>`).join('')}</div>
+ <div class="row"><label class="f">Market<select onchange="S.wf.m=this.value;render()">${op([['','All markets'],['XAUUSD','XAUUSD'],['Crypto','Crypto (BTCUSD, ETHUSD)'],['Other','Other']],f.m)}</select></label>
+ <label class="f">Session<select onchange="S.wf.s=this.value;render()">${op([['','All sessions'],['Asia','Asia'],['London','London'],['New York','New York']],f.s)}</select></label>
+ <label class="f">Single date<input type="date" value="${f.d}" onchange="S.wf.d=this.value;render()"></label></div>
+ <div class="card" style="text-align:center"><div class="k">WIN RATE = wins ÷ (wins + losses). Breakeven is not counted.</div>
+ <div class="${wc(s.wr)}" style="font:700 64px/1.1 'Cormorant Garamond'">${pct(s.wr)}</div><div class="k">${s.w} wins · ${s.l} losses · ${s.be} breakeven</div>
+ <div class="ch" style="height:200px;margin-top:10px"><canvas id="wc"></canvas></div></div>
+ <div class="grid" style="margin-bottom:12px">${mini('Daily win rate (today)',D)+mini('Weekly win rate',W)+mini('Monthly win rate',M)}</div>
+ <div class="card"><div class="k">Win rate by period (market and session filters apply)</div><div class="ch" style="height:200px"><canvas id="wp"></canvas></div></div>
+ <div class="grid">${c('Total Trades',s.n)+c('Winning Trades',s.w,'g')+c('Losing Trades',s.l,'r')+c('Breakeven Trades',s.be)+c('Total Profit',money(s.pr),'g')+c('Total Loss',money(-s.ls),'r')+c('Net P&L',money(s.net),cl(s.net))+c('Rule Following (trades with no broken rule)',pct(s.follow))+c('Discipline Score',pct(s.disc)+` <small class="${g[1]}" style="font:600 12px Inter">${g[0]}</small>`)}</div>
+ <p class="m" style="margin-top:12px;font-size:12px">Every figure is calculated from your saved trades and updates when you add, edit or delete one. Discipline never depends on profit. This app never places trades.</p>`},
+add(){const t=S.edit||{},d=t.dt?new Date(new Date(t.dt)-new Date(t.dt).getTimezoneOffset()*6e4).toISOString().slice(0,16):new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ const mk=['XAUUSD','BTCUSD','ETHUSD'],oth=t.market&&!mk.includes(t.market),R=t.rules||{};
+ const i=(n,l,ty='number',x='')=>`<label class="f">${l}<input name="${n}" type="${ty}" step="any" value="${esc(t[n]??'')}" ${x}></label>`;
+ const sel=(n,l,o,cur)=>`<label class="f">${l}<select name="${n}" required>${cur?'':'<option value="">Select…</option>'}${o.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('')}</select></label>`;
+ return`<h2>${t.id?'Edit':'Add'} Trade</h2><form id="tf" class="card" onsubmit="saveTrade(event)">
+ <div class="row">${i('num','Trade Number','number','required')}<label class="f">Date and Time<input name="dt" type="datetime-local" value="${d}" required></label></div>
+ <div class="row">${sel('market','Market',[...mk,'Other'],oth?'Other':t.market)}<label class="f">If Other<input name="other" value="${oth?esc(t.market):''}"></label>${sel('session','Session',['Asia','London','New York'],t.session)}${sel('side','Direction',['Buy','Sell'],t.side)}</div>
+ <div class="row">${i('entry','Entry Price','number','required oninput=rr()')}${i('sl','Stop Loss','number','required oninput=rr()')}${i('tp','Take Profit','number','required oninput=rr()')}${i('lots','Lot Size','number','required')}</div>
+ <p id="rr" class="gold" style="margin-bottom:10px"></p>
+ <div class="row">${i('risk_pct','Risk %','number','required')}${i('risk_amt','Risk Amount ($)','number','required')}${i('pnl','Profit or Loss ($)','number','required')}${sel('result','Trade Result (required)',['Win','Loss','Breakeven'],t.result)}</div>
+ <div class="row"><label class="f">Strategy / Setup<input name="strategy" value="${esc(t.strategy)}" required></label><label class="f">Screenshot<input type="file" accept="image/*" onchange="shot(this)"></label></div>
+ ${t.shot?'<p class="m">A screenshot is saved. Choose a file to replace it.</p>':''}
+ <h3>Rule checklist</h3>${RULES.map((r,k)=>`<div class="rl"><span>${k+1}. ${r}</span><span>${[['F','Followed',''],['B','Broken','b'],['N','N/A','n']].map(([v,l,c])=>`<label class="seg ${c}"><input type="radio" name="r${k}" value="${v}" ${R[k]===v?'checked':''} required><span>${l}</span></label>`).join('')}</span></div>`).join('')}
+ <div class="row" style="margin-top:14px"><button>Save trade</button>${t.id?'<button type="button" class="s" onclick="S.edit=null;nav(\'hist\')">Cancel</button>':''}</div></form>`},
+hist(){return`<h2>Trade History</h2><div class="row"><input type="date" value="${S.h.q}" oninput="S.h.q=this.value;list()"><select oninput="S.h.m=this.value;list()"><option value="">All markets</option>${[...new Set(S.trades.map(t=>t.market))].map(m=>`<option ${S.h.m===m?'selected':''}>${esc(m)}</option>`).join('')}</select><select oninput="S.h.r=this.value;list()">${['','Win','Loss','Breakeven'].map(r=>`<option value="${r}" ${S.h.r===r?'selected':''}>${r||'All results'}</option>`).join('')}</select></div><div id="hl"></div>`},
+jr(){const d=S.jd||today(),j=S.jr.find(x=>x.date===d)||{},ts=S.trades.filter(t=>day(t.dt)===d);
+ const i=(n,l)=>`<label class="f">${l}<input type="number" step="any" name="${n}" value="${j[n]??''}"></label>`,ta=(n,l)=>`<label class="f">${l}<textarea rows="2" name="${n}">${esc(j[n])}</textarea></label>`;
+ return`<h2>Daily Journal</h2><form id="jf" class="card" oninput="autoJ()" onsubmit="saveJ(event)"><div class="row"><label class="f">Date<input type="date" name="date" value="${d}" onchange="S.jd=this.value;render()"></label><button type="button" class="s" onclick="fillJ(${ts.length},${ts.filter(t=>t.result==='Win').length},${ts.filter(t=>t.result==='Loss').length},${ts.reduce((s,t)=>s+(t.pnl>0?+t.pnl:0),0)},${ts.reduce((s,t)=>s+(t.pnl<0?-t.pnl:0),0)})">Fill from my trades</button></div>
+ <div class="row">${i('total','Total trades')+i('wins','Winning trades')+i('losses','Losing trades')}</div><div class="row">${i('profit','Daily profit ($)')+i('loss','Daily loss ($)')+i('net','Net P&L ($)')}</div>
+ <label class="f">Trading psychology<select name="psych">${['Calm','Fearful','Greedy','Revenge'].map(p=>`<option ${j.psych===p?'selected':''}>${p}</option>`).join('')}</select></label>
+ ${ta('mistake','Biggest mistake of the day')+ta('learned','What I learned today')+ta('good','What I did well')+ta('plan',"Tomorrow's improvement plan")+ta('notes','Daily notes')}
+ <button>Save journal</button> <span class="m" id="js">Autosaves while you type.</span></form>
+ <h3>Past journals</h3>${[...S.jr].sort((a,b)=>b.date<a.date?-1:1).map(x=>`<div class="rl"><span>${x.date} <span class="${cl(x.net)}">${money(x.net)}</span> <span class="tag">${x.psych}</span></span><span><button class="s x" onclick="S.jd='${x.date}';render()">Edit</button> <button class="d x" onclick="del('journals','${x.id}')">Delete</button></span></div>`).join('')||'<p class="m">No journals yet. Fill in today\'s entry above.</p>'}`},
+rl(){const c=S.set.checks[today()]||[];return`<h2>My Trading Rules</h2>
+ <div class="card"><h3>Today's checklist</h3>${S.rules.map(r=>`<label class="rl" style="cursor:pointer"><span><input type="checkbox" style="width:auto" ${c.includes(r.id)?'checked':''} onchange="chk('${r.id}',this.checked)"> ${esc(r.text)} ${r.important?'<span class="gold">★</span>':''}</span></label>`).join('')}</div>
+ <div class="card"><h3>Safety settings</h3><p class="m" style="margin-bottom:8px">Limits are checked before a new trade is saved.</p><div class="row"><label class="f">Maximum trades per day<input type="number" min="1" max="20" step="1" value="${S.set.max_trades||3}" onchange="S.set.max_trades=Math.max(1,Math.min(20,Math.floor(+this.value||3)));saveSet();toast('Trade limit saved')"></label><label class="f">Maximum risk per trade (%)<input type="number" min="0.01" max="100" step="0.01" value="${S.set.max_risk_pct||1}" onchange="S.set.max_risk_pct=Math.max(0.01,Math.min(100,+this.value||1));saveSet();toast('Risk limit saved')"></label></div><label class="f">Daily loss limit ($)<input type="number" min="0" step="0.01" value="${S.set.daily_limit}" onchange="S.set.daily_limit=Math.max(0,+this.value||0);saveSet();toast('Daily loss limit saved')"></label></div>
+ <div class="card"><h3>All rules</h3>${S.rules.map(r=>`<div class="rl"><span>${esc(r.text)} ${r.important?'<span class="gold">★ important</span>':''}</span><span><button class="s x" onclick="star('${r.id}',${!r.important})">${r.important?'Unmark':'Mark important'}</button> <button class="s x" onclick="editR('${r.id}')">Edit</button> <button class="d x" onclick="del('rules','${r.id}')">Delete</button></span></div>`).join('')}
+ <form class="row" style="margin-top:12px" onsubmit="addR(event)"><input name="t" placeholder="Add a new rule" required style="flex:3"><button>Add rule</button></form></div>`},
+an(){return`<h2>Performance Analytics</h2>${[['c1','Daily P&L (last 30 days)'],['c2','Weekly P&L'],['c3','Monthly P&L'],['c4','Win / Loss ratio'],['c5','Most common rule violations'],['c6','Net P&L by session'],['c7','Discipline score over time']].map(([id,t])=>`<div class="card"><h3>${t}</h3><div class="ch"><canvas id="${id}"></canvas></div></div>`).join('')}`}};
+// ---- actions
+function nav(v){S.view=v;render()}
+function render(){CH.forEach(c=>c.destroy());CH=[];$('#nav').innerHTML=NAV.map(([k,l])=>`<a class="${S.view===k?'on':''}" onclick="${k!=='add'?'S.edit=null;':''}nav('${k}')">${l}</a>`).join('');$('#main').innerHTML=V[S.view]();if(S.view==='hist')list();if(S.view==='an')charts();if(S.view==='dash')dcharts();if(S.view==='add')rr();scrollTo(0,0)}
+function rr(){const f=$('#tf');if(!f)return;const[e,s,t]=['entry','sl','tp'].map(n=>+f[n].value);$('#rr').textContent=e&&s&&t&&e!==s?`Risk:Reward = 1:${(Math.abs(t-e)/Math.abs(e-s)).toFixed(2)}${Math.abs(t-e)/Math.abs(e-s)<2?' (below your 1:2 minimum)':''}`:''}
+function shot(inp){const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.shot=c.toDataURL('image/jpeg',.7)};im.src=URL.createObjectURL(f)}
+async function saveTrade(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),rules={};RULES.forEach((_,k)=>rules[k]=f['r'+k]);
+ const o={user_id:S.user.id,num:+f.num,dt:new Date(f.dt).toISOString(),market:f.market==='Other'?(f.other||'Other'):f.market,session:f.session,side:f.side,entry:+f.entry,sl:+f.sl,tp:+f.tp,lots:+f.lots,risk_pct:+f.risk_pct,risk_amt:+f.risk_amt,pnl:+f.pnl,result:f.result,strategy:f.strategy,rules,shot:S.shot||(S.edit&&S.edit.shot)||null};
+ if((o.result==='Win'&&o.pnl<0)||(o.result==='Loss'&&o.pnl>0))return toast('Result and P&L disagree. A Win needs profit and a Loss needs a loss.',1);
+ if(!Number.isFinite(o.risk_pct)||o.risk_pct<=0)return toast('Risk % must be greater than 0.',1);
+ const isNew=!(S.edit&&S.edit.id),todayRows=S.trades.filter(x=>day(x.dt)===today()&&(!S.edit||x.id!==S.edit.id));
+ if(isNew&&todayRows.length>=(S.set.max_trades||3))return toast(`Daily trade limit reached (${todayRows.length}/${S.set.max_trades||3}). No more trades can be added today.`,1);
+ if(isNew&&o.risk_pct>(S.set.max_risk_pct||1))return toast(`Risk is above your ${S.set.max_risk_pct||1}% maximum. Trade was not saved.`,1);
+ const todayNet=todayRows.reduce((sum,x)=>sum+(+x.pnl||0),0);
+ if(isNew&&S.set.daily_limit>0&&todayNet<=-S.set.daily_limit)return toast(`Daily loss limit reached (${money(todayNet)}). No more trades can be added today.`,1);
+ const id=S.edit&&S.edit.id,{error}=id?await sb.from('trades').update(o).eq('id',id):await sb.from('trades').insert(o);if(error)return toast(error.message,1);
+ S.edit=null;S.shot=null;await load();const w=[],b=Object.entries(rules).filter(x=>x[1]==='B').map(x=>RULES[x[0]]);
+ if(b.length)w.push(`${b.length} rule(s) broken: ${b.join('; ')}`);w.push(...limits());
+ toast('Trade saved');w.forEach(x=>toast('⚠ '+x,1));nav('hist')}
+function list(){const h=S.h,ts=S.trades.filter(t=>(!h.q||day(t.dt)===h.q)&&(!h.m||t.market===h.m)&&(!h.r||t.result===h.r));
+ $('#hl').innerHTML=ts.map(t=>{const b=Object.values(t.rules||{}).filter(x=>x==='B').length;return`<div class="card" onclick="detail('${t.id}')" style="cursor:pointer"><div class="rl" style="border:0"><b>#${t.num} ${esc(t.market)} ${t.side}</b><b class="${cl(t.pnl)}">${money(t.pnl)}</b></div><div class="m">${new Date(t.dt).toLocaleString()} · ${t.session} · ${esc(t.strategy)} ${b?`<span class="r">· ${b} broken</span>`:''}</div></div>`}).join('')||'<p class="m">No trades match. Add a trade to start your history.</p>'}
+function detail(id){const t=S.trades.find(x=>x.id===id),R=t.rules||{},s=stats([t]);
+ modal(`<h3>#${t.num} ${esc(t.market)} ${t.side} <span class="${cl(t.pnl)}">${money(t.pnl)}</span></h3><p class="m">${new Date(t.dt).toLocaleString()} · ${t.session} · ${t.result} · ${esc(t.strategy)}</p><p>Entry ${t.entry} · SL ${t.sl} · TP ${t.tp} · ${t.lots} lots · Risk ${t.risk_pct}% (${money(t.risk_amt)})</p><p>Discipline: <b class="${grade(s.disc)[1]}">${pct(s.disc)}</b></p>
+ ${RULES.map((r,k)=>R[k]?`<div class="rl"><span>${r}</span><b class="${R[k]==='B'?'r':R[k]==='F'?'g':'m'}">${{F:'Followed',B:'Broken',N:'N/A'}[R[k]]}</b></div>`:'').join('')}${t.shot?`<img class="shot" src="${t.shot}" alt="Trade screenshot">`:''}
+ <div class="row" style="margin-top:12px"><button onclick="S.edit=S.trades.find(x=>x.id==='${id}');closeM();nav('add')">Edit</button><button class="d" onclick="del('trades','${id}')">Delete</button><button class="s" onclick="closeM()">Close</button></div>`)}
+const J=['total','wins','losses','profit','loss','net','psych','mistake','learned','good','plan','notes'];let jt;
+function autoJ(){clearTimeout(jt);jt=setTimeout(()=>saveJ(),1500)}
+function fillJ(n,w,l,p,ls){const f=$('#jf');f.total.value=n;f.wins.value=w;f.losses.value=l;f.profit.value=p;f.loss.value=ls;f.net.value=p-ls;autoJ()}
+async function saveJ(e){if(e)e.preventDefault();const f=$('#jf');if(!f)return;const o={user_id:S.user.id,date:f.date.value};J.forEach(k=>o[k]=['psych','mistake','learned','good','plan','notes'].includes(k)?f[k].value:num(f[k].value));
+ const{error}=await sb.from('journals').upsert(o,{onConflict:'user_id,date'});if(error)return toast(error.message,1);const q=await sb.from('journals').select('*');S.jr=q.data||[];if($('#js'))$('#js').textContent='Saved '+new Date().toLocaleTimeString();if(e)toast('Journal saved')}
+async function chk(id,on){const c=S.set.checks[today()]||[];S.set.checks={[today()]:on?[...c,id]:c.filter(x=>x!==id)};saveSet()}
+async function star(id,v){await sb.from('rules').update({important:v}).eq('id',id);await load();render()}
+async function editR(id){const r=S.rules.find(x=>x.id===id),t=prompt('Edit rule',r.text);if(t&&t.trim()){await sb.from('rules').update({text:t.trim()}).eq('id',id);await load();render()}}
+async function addR(e){e.preventDefault();await sb.from('rules').insert({user_id:S.user.id,text:e.target.t.value.trim(),important:false});await load();render()}
+function csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,H=['num','dt','market','session','side','entry','sl','tp','lots','risk_pct','risk_amt','pnl','result','strategy'];
+ const rows=[[...H,'rules_broken'].join(','),...S.trades.map(t=>[...H.map(k=>q(t[k])),q(Object.entries(t.rules||{}).filter(x=>x[1]==='B').map(x=>RULES[x[0]]).join('; '))].join(','))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='trades.csv';a.click()}
+// ---- charts
+let CH=[];Chart.defaults.color='#9a9aa3';
+function ch(id,type,L,D,o={}){CH.push(new Chart($('#'+id),{type,data:{labels:L,datasets:[{data:D,backgroundColor:o.bg||D.map(v=>v>=0?'#2ecc71':'#ff4d4f'),borderColor:o.line||'#d4af37',borderWidth:o.line?2:0,tension:.3}]},options:{indexAxis:o.ix,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut'}},scales:type==='doughnut'?{}:{x:{grid:{color:'#222'}},y:{grid:{color:'#222'},...(o.max?{min:0,max:o.max}:{})}}}}))}
+const grp=(ts,k)=>{const m={};ts.forEach(t=>{const x=k(t);m[x]=(m[x]||0)+(+t.pnl||0)});return Object.entries(m).sort((a,b)=>a[0]<b[0]?-1:1)};
+function charts(){const T=S.trades,wk=t=>{const d=new Date(t.dt);d.setDate(d.getDate()-(d.getDay()+6)%7);return day(d)},sp=(g,id,ty='bar')=>ch(id,ty,g.map(x=>x[0]),g.map(x=>+x[1].toFixed(2)));
+ sp(grp(T,t=>day(t.dt)).slice(-30),'c1');sp(grp(T,wk),'c2');sp(grp(T,t=>day(t.dt).slice(0,7)),'c3');
+ const s=stats(T);ch('c4','doughnut',['Wins','Losses','Breakeven'],[s.w,s.l,T.length-s.w-s.l],{bg:['#2ecc71','#ff4d4f','#666'],line:'#000'});
+ const v=RULES.map((r,k)=>[r,T.filter(t=>(t.rules||{})[k]==='B').length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);ch('c5','bar',v.map(x=>x[0]),v.map(x=>x[1]),{bg:'#ff4d4f',ix:'y'});
+ sp(grp(T,t=>t.session),'c6');const dd={};T.forEach(t=>{const k=day(t.dt);(dd[k]=dd[k]||[]).push(t)});const dl=Object.entries(dd).map(([k,a])=>[k,stats(a).disc]).filter(x=>x[1]!=null).sort((a,b)=>a[0]<b[0]?-1:1);
+ ch('c7','line',dl.map(x=>x[0]),dl.map(x=>+x[1].toFixed(1)),{bg:'transparent'})}
+// ---- boot
+async function start(u){S.user=u;$('#auth').hidden=true;$('#app').hidden=false;await load();render()}
+function authScreen(){$('#auth').hidden=false;const go=async up=>{const f=$('#af'),c={email:f.e.value,password:f.p.value},{data,error}=up?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);if(error)return $('#am').textContent=error.message;if(data.session)start(data.user);else $('#am').textContent='Check your email to confirm, then sign in.'};
+ $('#af').onsubmit=e=>{e.preventDefault();go(0)};$('#su').onclick=()=>go(1)}
+$('#enter').onclick=async()=>{$('#intro').remove();const{data}=await sb.auth.getSession();data.session?start(data.session.user):authScreen()};
+</script></body></html>
